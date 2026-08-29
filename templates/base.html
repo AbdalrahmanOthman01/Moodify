@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Moodify AI — Emotion-Based Spotify Music Recommendation{% endblock %}</title>
+  <meta name="description" content="Moodify AI detects your facial emotion using computer vision PyTorch CNN and recommends personalized Spotify music.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="{{ url_for('views.index') }}" class="nav-brand">
+      <span class="brand-icon">🎧</span>
+      <span>Moodify<span style="color: var(--spotify-green);">.ai</span></span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('views.dashboard') }}" class="nav-link {% if request.endpoint == 'views.dashboard' %}active{% endif %}">Dashboard</a></li>
+      <li><a href="{{ url_for('views.mood') }}" class="nav-link {% if request.endpoint == 'views.mood' %}active{% endif %}">Detect Mood</a></li>
+      <li><a href="{{ url_for('views.recommendations') }}" class="nav-link {% if request.endpoint == 'views.recommendations' %}active{% endif %}">Recommendations</a></li>
+      <li><a href="{{ url_for('views.profile') }}" class="nav-link {% if request.endpoint == 'views.profile' %}active{% endif %}">Taste Profile</a></li>
+      <li><a href="{{ url_for('views.settings') }}" class="nav-link {% if request.endpoint == 'views.settings' %}active{% endif %}">Settings</a></li>
+    </ul>
+
+    <div class="nav-user">
+      {% if authenticated and user %}
+        <a href="{{ url_for('views.profile') }}" style="display: flex; align-items: center; gap: 0.5rem;">
+          <img src="{{ user.profile_image or 'https://i.scdn.co/image/ab6761610000e5eb214c3ccd014f40545932d365' }}" alt="Profile" class="user-avatar">
+          <span style="font-size: 0.9rem; font-weight: 600;">{{ user.display_name }}</span>
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">
+          <span>Connect Spotify</span>
+        </a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Main Application Area -->
+  <main class="app-container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Moodify AI — Emotion-Based Spotify Music Recommendation System &copy; 2026. Powered by PyTorch CNN & Spotify Web API.</p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Global Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

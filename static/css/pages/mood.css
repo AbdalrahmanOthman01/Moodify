@@ -1,0 +1,130 @@
+/* Camera Mood Detection Studio Styling */
+
+.camera-studio {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror camera feed for realistic view */
+}
+
+#capture-canvas {
+  display: none;
+}
+
+.face-overlay-box {
+  position: absolute;
+  border: 2px solid var(--spotify-green);
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(29, 185, 84, 0.6);
+  pointer-events: none;
+  transition: all 0.15s ease-out;
+}
+
+.studio-controls {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  justify-content: center;
+}
+
+.detection-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.mood-display-emoji {
+  font-size: 5rem;
+  line-height: 1;
+  margin: 1rem 0;
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
+  animation: float 3s ease-in-out infinite;
+}
+
+.mood-title {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.confidence-bar-wrapper {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.confidence-bar-fill {
+  height: 100%;
+  background: var(--spotify-green);
+  width: 0%;
+  transition: width 0.4s ease;
+  border-radius: var(--radius-full);
+}
+
+.probability-list {
+  width: 100%;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prob-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.prob-bar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  flex: 1;
+  margin: 0 0.75rem;
+  overflow: hidden;
+}
+
+.prob-bar-inner {
+  height: 100%;
+  background: var(--accent-purple);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (max-width: 900px) {
+  .camera-studio {
+    grid-template-columns: 1fr;
+  }
+}

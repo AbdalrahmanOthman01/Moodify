@@ -1,0 +1,43 @@
+{
+    "phase": 4,
+    "purpose": "CNN Training",
+    "model": "Custom CNN",
+    "from_scratch": true,
+    "pretrained": false,
+    "transfer_learning": false,
+    "fine_tuning": false,
+    "torchvision": false,
+    "image_size": 48,
+    "channels": 1,
+    "classes": [
+        "angry",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "batch_size": 128,
+    "epochs_completed": 50,
+    "best_epoch": 48,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "loss": "Weighted CrossEntropyLoss",
+    "label_smoothing": 0.05,
+    "augmentation": {
+        "horizontal_flip": 0.5,
+        "rotation_degrees": 10.0,
+        "translation_fraction": 0.08,
+        "device": "GPU"
+    },
+    "test_loss": 0.8991823614794245,
+    "test_accuracy": 0.7422100623195015,
+    "test_precision_macro": 0.720393900337319,
+    "test_recall_macro": 0.7249927182821919,
+    "test_f1_macro": 0.7218979091549874,
+    "best_validation_accuracy": 0.7387140902872777,
+    "best_validation_f1": 0.7194750488809732,
+    "training_time_minutes": 30.983496534824372,
+    "best_model_path": "models\\best_emotion_cnn.pth"
+}

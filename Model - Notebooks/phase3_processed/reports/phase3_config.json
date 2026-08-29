@@ -1,0 +1,40 @@
+{
+    "phase": 3,
+    "name": "Preprocessing and Augmentation",
+    "torchvision_used": false,
+    "input_dataset": "data_split",
+    "output_dataset": "phase3_processed",
+    "classes": [
+        "angry",
+        "fear",
+        "happy",
+        "neutral",
+        "sad",
+        "surprise"
+    ],
+    "num_classes": 6,
+    "image_size": 48,
+    "channels": 1,
+    "color_mode": "grayscale",
+    "pixel_range_before_normalization": [
+        0.0,
+        1.0
+    ],
+    "normalization": {
+        "mean": 0.504854,
+        "std": 0.255173
+    },
+    "augmentation": {
+        "enabled_for_training": true,
+        "horizontal_flip_probability": 0.5,
+        "rotation_degrees": 10.0,
+        "translation_fraction": 0.08,
+        "augmentation_device": "GPU"
+    },
+    "validation_augmentation": false,
+    "test_augmentation": false,
+    "batch_size": 256,
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "note": "Training augmentation is applied dynamically on GPU during Phase 4 rather than permanently creating augmented copies."
+}

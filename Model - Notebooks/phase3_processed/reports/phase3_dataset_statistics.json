@@ -1,0 +1,32 @@
+{
+    "train": {
+        "angry": 4144,
+        "fear": 4144,
+        "happy": 7978,
+        "neutral": 5716,
+        "sad": 4575,
+        "surprise": 4144
+    },
+    "validation": {
+        "angry": 888,
+        "fear": 888,
+        "happy": 1710,
+        "neutral": 1225,
+        "sad": 980,
+        "surprise": 888
+    },
+    "test": {
+        "angry": 888,
+        "fear": 888,
+        "happy": 1710,
+        "neutral": 1225,
+        "sad": 980,
+        "surprise": 888
+    },
+    "totals": {
+        "train": 30701,
+        "validation": 6579,
+        "test": 6579
+    },
+    "total": 43859
+}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Moodify AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Hero Banner -->
+<div class="dashboard-hero">
+  <div>
+    <h1 class="hero-greeting">
+      Good day, {% if authenticated and user %}{{ user.display_name }}{% else %}Abdalrahman{% endif %} 👋
+    </h1>
+    <p class="hero-subtitle">
+      {% if latest_session %}
+        Your latest detected expression was <strong style="color: var(--spotify-green);">{{ latest_session.detected_emotion.capitalize() }}</strong> ({{ (latest_session.emotion_confidence * 100)|int }}% confidence).
+      {% else %}
+        Ready to detect your mood and discover mood-aligned music?
+      {% endif %}
+    </p>
+
+    <div class="quick-actions">
+      <a href="{{ url_for('views.mood') }}" class="btn btn-primary">
+        <span>📷 Detect My Mood</span>
+      </a>
+      <button id="btn-refresh-dashboard" class="btn btn-secondary">
+        <span>🔄 Refresh Taste Data</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="glass-card" style="min-width: 220px; text-align: center; background: rgba(0,0,0,0.3);">
+    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Current State</div>
+    <div style="font-size: 3.5rem; margin: 0.5rem 0;" id="dash-mood-emoji">
+      {% if latest_session %}
+        {% if latest_session.detected_emotion == 'happy' %}😊
+        {% elif latest_session.detected_emotion == 'sad' %}😔
+        {% elif latest_session.detected_emotion == 'angry' %}😠
+        {% elif latest_session.detected_emotion == 'fear' %}😨
+        {% elif latest_session.detected_emotion == 'surprise' %}😮
+        {% else %}😐{% endif %}
+      {% else %}
+        😐
+      {% endif %}
+    </div>
+    <div style="font-weight: 800; font-size: 1.1rem;" id="dash-mood-label">
+      {{ latest_session.detected_emotion.capitalize() if latest_session else 'Neutral' }}
+    </div>
+  </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="dashboard-grid">
+  
+  <!-- Left Column: Recommended Songs for Your Mood -->
+  <div>
+    <div class="section-header">
+      <h2 class="section-title">Recommended For Your Mood</h2>
+      <a href="{{ url_for('views.recommendations') }}" style="color: var(--spotify-green); font-size: 0.9rem; font-weight: 600;">View All →</a>
+    </div>
+
+    <div id="dashboard-song-grid" class="song-grid">
+      <!-- Dynamically populated by dashboard.js -->
+      <div class="skeleton" style="height: 220px; border-radius: var(--radius-md);"></div>
+      <div class="skeleton" style="height: 220px; border-radius: var(--radius-md);"></div>
+      <div class="skeleton" style="height: 220px; border-radius: var(--radius-md);"></div>
+    </div>
+  </div>
+
+  <!-- Right Column: Favorite Artists & Taste Summary -->
+  <div>
+    <div class="section-header">
+      <h2 class="section-title">Your Music Taste</h2>
+      <a href="{{ url_for('views.profile') }}" style="color: var(--text-secondary); font-size: 0.85rem;">Profile →</a>
+    </div>
+
+    <div class="glass-card">
+      <h4 style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; text-transform: uppercase;">Top Personalization Artists</h4>
+      <div id="dashboard-artist-list" class="artist-list">
+        <!-- Dynamically populated by dashboard.js -->
+        <div class="skeleton" style="height: 48px; width: 100%;"></div>
+        <div class="skeleton" style="height: 48px; width: 100%;"></div>
+        <div class="skeleton" style="height: 48px; width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

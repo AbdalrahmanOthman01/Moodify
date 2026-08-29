@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Detect Mood — Moodify AI Studio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/mood.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800;">Facial Expression Studio</h1>
+  <p style="color: var(--text-secondary); font-size: 1rem;">
+    Allow camera access to detect your live expression using our 48×48 PyTorch CNN model.
+  </p>
+</div>
+
+<div class="camera-studio">
+  
+  <!-- Left Side: Live Video Stream & Face ROI Box -->
+  <div>
+    <div class="video-container">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <canvas id="capture-canvas"></canvas>
+      <div id="face-box" class="face-overlay-box" style="display: none;"></div>
+      
+      <div id="camera-placeholder" style="text-align: center; padding: 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">📷</div>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Webcam stream is inactive.</p>
+        <button id="btn-start-camera" class="btn btn-primary">Start Camera</button>
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <button id="btn-toggle-camera" class="btn btn-secondary" style="display: none;">
+        <span>⏹️ Stop Camera</span>
+      </button>
+      <button id="btn-capture-now" class="btn btn-primary" style="display: none;">
+        <span>⚡ Analyze Expression</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Right Side: Detected Expression Result Card -->
+  <div class="glass-card detection-card">
+    <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Estimated Facial Expression</span>
+    
+    <div id="result-emoji" class="mood-display-emoji">😐</div>
+    <h2 id="result-emotion-label" class="mood-title">Neutral</h2>
+    <p id="result-description" style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.5rem 0;">
+      Click 'Start Camera' to analyze your live facial expression.
+    </p>
+
+    <div style="width: 100%; margin-top: 1rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600;">
+        <span>Confidence</span>
+        <span id="result-confidence-val">0%</span>
+      </div>
+      <div class="confidence-bar-wrapper">
+        <div id="result-confidence-bar" class="confidence-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Probability Breakdown per Emotion Class -->
+    <div class="probability-list">
+      <div class="prob-row">
+        <span>😊 Happy</span>
+        <div class="prob-bar"><div id="prob-happy" class="prob-bar-inner"></div></div>
+        <span id="val-happy">0%</span>
+      </div>
+      <div class="prob-row">
+        <span>😔 Sad</span>
+        <div class="prob-bar"><div id="prob-sad" class="prob-bar-inner"></div></div>
+        <span id="val-sad">0%</span>
+      </div>
+      <div class="prob-row">
+        <span>😠 Angry</span>
+        <div class="prob-bar"><div id="prob-angry" class="prob-bar-inner"></div></div>
+        <span id="val-angry">0%</span>
+      </div>
+      <div class="prob-row">
+        <span>😐 Neutral</span>
+        <div class="prob-bar"><div id="prob-neutral" class="prob-bar-inner"></div></div>
+        <span id="val-neutral">0%</span>
+      </div>
+      <div class="prob-row">
+        <span>😨 Fear</span>
+        <div class="prob-bar"><div id="prob-fear" class="prob-bar-inner"></div></div>
+        <span id="val-fear">0%</span>
+      </div>
+      <div class="prob-row">
+        <span>😮 Surprise</span>
+        <div class="prob-bar"><div id="prob-surprise" class="prob-bar-inner"></div></div>
+        <span id="val-surprise">0%</span>
+      </div>
+    </div>
+
+    <button id="btn-generate-music" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;" disabled>
+      <span>🎵 Discover Music For This Mood</span>
+    </button>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+{% endblock %}

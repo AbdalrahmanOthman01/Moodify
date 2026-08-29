@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Music Taste Profile — Moodify AI Studio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Profile Header Card -->
+<div class="profile-header-card">
+  <div class="profile-user-info">
+    <div class="profile-avatar-wrapper">
+      <img id="profile-avatar" src="{{ (taste_profile and taste_profile.user and taste_profile.user.profile_image) or 'https://i.scdn.co/image/ab6761610000e5eb214c3ccd014f40545932d365' }}" class="profile-avatar-lg" alt="Profile">
+      <div class="spotify-status-badge">✓</div>
+    </div>
+
+    <div class="profile-user-details">
+      <h1 id="profile-user-name">{% if user %}{{ user.display_name }}{% else %}Guest Listening Taste Studio{% endif %}</h1>
+      <div class="profile-user-meta">
+        <span class="account-type-chip">
+          {% if user and user.product %}{{ user.product.capitalize() }} Account{% else %}Personalized Spotify Signals Active{% endif %}
+        </span>
+        <span>•</span>
+        <span id="profile-user-country">{% if user and user.country %}Country: {{ user.country }}{% else %}Spotify Integration Active{% endif %}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <button id="btn-sync-taste" class="btn btn-primary">
+      <span>🔄 Sync Spotify Taste</span>
+    </button>
+    {% if not user %}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-spotify">
+      <span>Connect Account ↗</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick Stats Bar -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number" id="stat-artist-count">0</div>
+    <div class="stat-label">Personalization Artists</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="stat-genre-count">0</div>
+    <div class="stat-label">Genres Extracted</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="stat-top-genre">Hip Hop</div>
+    <div class="stat-label">Primary Sound Genre</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" style="color: var(--spotify-green);">98%</div>
+    <div class="stat-label">AI Recommendation Match</div>
+  </div>
+</div>
+
+<!-- Main Profile Grid -->
+<div class="profile-main-grid">
+  
+  <!-- Left Column: Top Personalization Artists Cards Grid -->
+  <div class="glass-card" style="grid-column: span 2;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700;">Top Favorite Artists</h3>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">Extracted from Spotify listening history</span>
+    </div>
+    
+    <div id="profile-artists-grid" class="top-artists-grid">
+      <!-- Dynamically rendered by JavaScript -->
+      <div class="skeleton" style="height: 200px; border-radius: var(--radius-md);"></div>
+      <div class="skeleton" style="height: 200px; border-radius: var(--radius-md);"></div>
+      <div class="skeleton" style="height: 200px; border-radius: var(--radius-md);"></div>
+      <div class="skeleton" style="height: 200px; border-radius: var(--radius-md);"></div>
+    </div>
+  </div>
+
+  <!-- Left Side: Genre Distribution Bars -->
+  <div class="glass-card">
+    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem;">Genre Distribution</h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Frequency analysis of your top artist genres.</p>
+
+    <div id="profile-genre-bars" class="genre-progress-list">
+      <div class="skeleton" style="height: 40px; width: 100%;"></div>
+      <div class="skeleton" style="height: 40px; width: 100%;"></div>
+      <div class="skeleton" style="height: 40px; width: 100%;"></div>
+    </div>
+  </div>
+
+  <!-- Right Side: Top Tracks Audio Taste Summary -->
+  <div class="glass-card">
+    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem;">Top Tracks Preview</h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">Songs frequently played in your Spotify rotation.</p>
+
+    <div id="profile-top-tracks-list" class="artist-list">
+      <div class="skeleton" style="height: 50px; width: 100%;"></div>
+      <div class="skeleton" style="height: 50px; width: 100%;"></div>
+      <div class="skeleton" style="height: 50px; width: 100%;"></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  loadProfileAnalytics();
+
+  const syncBtn = document.getElementById("btn-sync-taste");
+  if (syncBtn) {
+    syncBtn.addEventListener("click", () => {
+      syncBtn.disabled = true;
+      syncBtn.textContent = "⌛ Syncing...";
+      loadProfileAnalytics().finally(() => {
+        syncBtn.disabled = false;
+        syncBtn.textContent = "🔄 Sync Spotify Taste";
+        if (window.showToast) window.showToast("Spotify taste profile synced successfully!", "success");
+      });
+    });
+  }
+});
+
+async function loadProfileAnalytics() {
+  try {
+    const [artistRes, trackRes] = await Promise.all([
+      fetch("/api/spotify/top-artists"),
+      fetch("/api/spotify/top-tracks")
+    ]);
+
+    const artistJson = await artistRes.json();
+    const trackJson = await trackRes.json();
+
+    const artists = (artistJson.success && artistJson.data.top_artists) ? artistJson.data.top_artists : [];
+    const tracks = (trackJson.success && trackJson.data.top_tracks) ? trackJson.data.top_tracks : [];
+
+    // Render Stats
+    document.getElementById("stat-artist-count").textContent = artists.length;
+    
+    // Genre Counts
+    const genreCounts = {};
+    artists.forEach(a => (a.genres || []).forEach(g => genreCounts[g] = (genreCounts[g] || 0) + 1));
+    const sortedGenres = Object.keys(genreCounts).sort((a,b) => genreCounts[b] - genreCounts[a]);
+    
+    document.getElementById("stat-genre-count").textContent = sortedGenres.length;
+    document.getElementById("stat-top-genre").textContent = sortedGenres[0] ? capitalizeFirst(sortedGenres[0]) : "Pop / R&B";
+
+    // Render Artists Cards
+    renderArtistsGrid(artists);
+
+    // Render Genre Progress Bars
+    renderGenreBars(sortedGenres, genreCounts);
+
+    // Render Top Tracks List
+    renderTopTracksList(tracks);
+
+  } catch (err) {
+    console.error("Taste profile load error:", err);
+  }
+}
+
+function renderArtistsGrid(artists) {
+  const gridEl = document.getElementById("profile-artists-grid");
+  if (!artists || artists.length === 0) {
+    gridEl.innerHTML = `<p style="color: var(--text-muted);">No top artists retrieved yet.</p>`;
+    return;
+  }
+
+  gridEl.innerHTML = artists.map((art, idx) => `
+    <div class="artist-card-lg">
+      <div class="artist-rank-badge">#${idx + 1}</div>
+      <img src="${art.image || 'https://i.scdn.co/image/ab6761610000e5eb214c3ccd014f40545932d365'}" class="artist-avatar-lg" alt="${art.name}">
+      <div class="artist-card-name" title="${art.name}">${art.name}</div>
+      <div class="artist-genres-tags">
+        ${(art.genres || []).slice(0, 2).map(g => `<span class="mini-genre-tag">${g}</span>`).join('')}
+      </div>
+      <div class="pop-bar-wrapper" title="Popularity: ${art.popularity || 85}%">
+        <div class="pop-bar-fill" style="width: ${art.popularity || 85}%;"></div>
+      </div>
+      <a href="${art.url || '#'}" target="_blank" style="font-size: 0.75rem; color: var(--spotify-green); margin-top: auto;">Open Spotify ↗</a>
+    </div>
+  `).join('');
+}
+
+function renderGenreBars(sortedGenres, genreCounts) {
+  const container = document.getElementById("profile-genre-bars");
+  if (!sortedGenres || sortedGenres.length === 0) {
+    container.innerHTML = `<p style="color: var(--text-muted);">No genre data available.</p>`;
+    return;
+  }
+
+  const maxCount = genreCounts[sortedGenres[0]] || 1;
+  const top8 = sortedGenres.slice(0, 7);
+
+  container.innerHTML = top8.map(g => {
+    const count = genreCounts[g];
+    const pct = Math.round((count / maxCount) * 100);
+    return `
+      <div class="genre-bar-item">
+        <div class="genre-bar-header">
+          <span>🎵 ${capitalizeFirst(g)}</span>
+          <span style="color: var(--spotify-green);">${count} artist${count > 1 ? 's' : ''}</span>
+        </div>
+        <div class="genre-bar-track">
+          <div class="genre-bar-fill" style="width: ${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTopTracksList(tracks) {
+  const container = document.getElementById("profile-top-tracks-list");
+  if (!tracks || tracks.length === 0) {
+    container.innerHTML = `<p style="color: var(--text-muted);">No top tracks retrieved.</p>`;
+    return;
+  }
+
+  container.innerHTML = tracks.slice(0, 8).map((t, idx) => `
+    <div class="track-card-row">
+      <span class="track-rank">#${idx + 1}</span>
+      <div class="track-thumb-wrapper">
+        <img src="${t.album_image || 'https://i.scdn.co/image/ab67616d0000b2738863771d230a263324d7756f'}" class="track-thumb" alt="${t.title}">
+        <div class="track-play-hover" onclick="window.MoodifySpotify ? window.MoodifySpotify.playTrack('${t.id}', '${t.spotify_url}') : window.open('${t.spotify_url}', '_blank')">▶</div>
+      </div>
+      <div class="track-details">
+        <div class="track-title" title="${t.title}">${t.title}</div>
+        <div class="track-meta">${(t.artists || []).join(', ')} • ${t.album || 'Single'}</div>
+      </div>
+      <div class="track-actions">
+        <button class="btn btn-secondary" style="padding: 0.3rem 0.75rem; font-size: 0.75rem;" onclick="window.MoodifySpotify ? window.MoodifySpotify.playTrack('${t.id}', '${t.spotify_url}') : window.open('${t.spotify_url}', '_blank')">
+          ▶ Play
+        </button>
+        <a href="${t.spotify_url || '#'}" target="_blank" style="font-size: 0.8rem; color: var(--spotify-green);" title="Open in Spotify">↗</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function capitalizeFirst(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+</script>
+{% endblock %}

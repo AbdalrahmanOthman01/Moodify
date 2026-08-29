@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings — Moodify AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <h1 style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800;">Recommendation Settings</h1>
+  <p style="color: var(--text-secondary); font-size: 1rem;">
+    Customize the weight parameters of the multi-factor scoring formula.
+  </p>
+</div>
+
+<div class="glass-card" style="max-width: 650px;">
+  <h3 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Scoring Formula Weight Matrix</h3>
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+        <span>Artist Preference Weight (w_artist)</span>
+        <span id="val-w-artist">0.35</span>
+      </div>
+      <input type="range" id="slider-w-artist" min="0" max="1" step="0.05" value="0.35" style="width: 100%; accent-color: var(--spotify-green);">
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+        <span>Mood Compatibility Weight (w_mood)</span>
+        <span id="val-w-mood">0.35</span>
+      </div>
+      <input type="range" id="slider-w-mood" min="0" max="1" step="0.05" value="0.35" style="width: 100%; accent-color: var(--spotify-green);">
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+        <span>Genre Preference Weight (w_genre)</span>
+        <span id="val-w-genre">0.15</span>
+      </div>
+      <input type="range" id="slider-w-genre" min="0" max="1" step="0.05" value="0.15" style="width: 100%; accent-color: var(--spotify-green);">
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+        <span>Listening History Weight (w_history)</span>
+        <span id="val-w-history">0.10</span>
+      </div>
+      <input type="range" id="slider-w-history" min="0" max="1" step="0.05" value="0.10" style="width: 100%; accent-color: var(--spotify-green);">
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600;">
+        <span>Popularity Boost Weight (w_popularity)</span>
+        <span id="val-w-pop">0.05</span>
+      </div>
+      <input type="range" id="slider-w-pop" min="0" max="1" step="0.05" value="0.05" style="width: 100%; accent-color: var(--spotify-green);">
+    </div>
+  </div>
+
+  <button id="btn-save-weights" class="btn btn-primary" style="margin-top: 2rem; width: 100%;">
+    <span>💾 Save Configuration</span>
+  </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const keys = ['artist', 'mood', 'genre', 'history', 'pop'];
+  keys.forEach(k => {
+    const slider = document.getElementById(`slider-w-${k}`);
+    const valSpan = document.getElementById(`val-w-${k}`);
+    slider.addEventListener('input', () => valSpan.textContent = slider.value);
+  });
+
+  document.getElementById('btn-save-weights').addEventListener('click', () => {
+    const custom = {
+      artist: parseFloat(document.getElementById('slider-w-artist').value),
+      mood: parseFloat(document.getElementById('slider-w-mood').value),
+      genre: parseFloat(document.getElementById('slider-w-genre').value),
+      history: parseFloat(document.getElementById('slider-w-history').value),
+      popularity: parseFloat(document.getElementById('slider-w-pop').value)
+    };
+    localStorage.setItem('moodify_custom_weights', JSON.stringify(custom));
+    if (window.showToast) window.showToast('Recommendation weights saved successfully!', 'success');
+  });
+});
+</script>
+{% endblock %}

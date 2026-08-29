@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendations — Moodify AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/recommendations.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="recs-header">
+  <div class="recs-title-group">
+    <h1 id="recs-mood-title">Mood-Aware Recommendations</h1>
+    <p id="recs-mood-subtitle" class="recs-subtitle">
+      Personalized Spotify tracks matched to your detected expression and top artist listening preferences.
+    </p>
+  </div>
+  <a href="{{ url_for('views.mood') }}" class="btn btn-outline-spotify">
+    <span>📷 Change Mood</span>
+  </a>
+</div>
+
+<!-- Emotion Filter Chips -->
+<div class="filter-bar">
+  <button class="filter-chip active" data-emotion="all">All Expressions</button>
+  <button class="filter-chip" data-emotion="happy">😊 Happy</button>
+  <button class="filter-chip" data-emotion="sad">😔 Sad</button>
+  <button class="filter-chip" data-emotion="angry">😠 Angry</button>
+  <button class="filter-chip" data-emotion="neutral">😐 Neutral</button>
+  <button class="filter-chip" data-emotion="fear">😨 Fear</button>
+  <button class="filter-chip" data-emotion="surprise">😮 Surprise</button>
+</div>
+
+<!-- Recommendations Song Cards Grid -->
+<div id="recommendations-song-grid" class="song-grid">
+  <div class="skeleton" style="height: 320px; border-radius: var(--radius-md);"></div>
+  <div class="skeleton" style="height: 320px; border-radius: var(--radius-md);"></div>
+  <div class="skeleton" style="height: 320px; border-radius: var(--radius-md);"></div>
+  <div class="skeleton" style="height: 320px; border-radius: var(--radius-md);"></div>
+</div>
+
+<!-- Spotify Embed Player Drawer -->
+<div id="spotify-player-drawer" style="position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10, 11, 14, 0.95); backdrop-filter: blur(16px); border-top: 1px solid var(--border-active); padding: 1rem; display: none; z-index: 200;">
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+    <div id="embed-container" style="flex: 1;"></div>
+    <button id="btn-close-player" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Close Player</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/spotify.js') }}"></script>
+<script src="{{ url_for('static', filename='js/recommendations.js') }}"></script>
+{% endblock %}
